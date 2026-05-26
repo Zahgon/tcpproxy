@@ -15,7 +15,6 @@
 package tcpproxy
 
 import (
-	"io"
 	"net"
 	"sync"
 )
@@ -36,73 +35,40 @@ var (
 	_ Target       = (*TargetListener)(nil)
 )
 
-func (tl *TargetListener) lock() {
-	tl.mu.Lock()
-	if tl.cond == nil {
-		tl.cond = sync.NewCond(&tl.mu)
-	}
-}
+func (tl *TargetListener) lock() { _ = "STUB: not implemented"; return }
 
 type tcpAddr string
 
-func (a tcpAddr) Network() string { return "tcp" }
-func (a tcpAddr) String() string  { return string(a) }
+func (a tcpAddr) Network() string { _ = "STUB: not implemented"; return "" }
+func (a tcpAddr) String() string {
+	_ = "STUB: not implemented"
 
-// Addr returns the listener's Address field as a net.Addr.
-func (tl *TargetListener) Addr() net.Addr { return tcpAddr(tl.Address) }
-
-// Close stops listening for new connections. All new connections
-// routed to this listener will be closed. Already accepted
-// connections are not closed.
-func (tl *TargetListener) Close() error {
-	tl.lock()
-	if tl.closed {
-		tl.mu.Unlock()
-		return nil
-	}
-	tl.closed = true
-	tl.mu.Unlock()
-	tl.cond.Broadcast()
-	return nil
+	// Addr returns the listener's Address field as a net.Addr.
+	return ""
 }
+
+func (tl *TargetListener) Addr() net.Addr {
+	_ = "STUB: not implemented"
+	return *
+
+	// Close stops listening for new connections. All new connections
+	// routed to this listener will be closed. Already accepted
+	// connections are not closed.
+	new(net.Addr)
+}
+
+func (tl *TargetListener) Close() error { _ = "STUB: not implemented"; return nil }
 
 // HandleConn implements the Target interface. It blocks until tl is
 // closed or another goroutine has called Accept and received c.
-func (tl *TargetListener) HandleConn(c net.Conn) {
-	tl.lock()
-	defer tl.mu.Unlock()
-	for tl.nextConn != nil && !tl.closed {
-		tl.cond.Wait()
-	}
-	if tl.closed {
-		c.Close()
-		return
-	}
-	tl.nextConn = c
-	tl.cond.Broadcast() // Signal might be sufficient; verify.
-	for tl.nextConn == c && !tl.closed {
-		tl.cond.Wait()
-	}
-	if tl.closed {
-		c.Close()
-		return
-	}
-}
+func (tl *TargetListener) HandleConn(c net.Conn) { _ = "STUB: not implemented"; return }
+
+// Signal might be sufficient; verify.
 
 // Accept implements the Accept method in the net.Listener interface.
 func (tl *TargetListener) Accept() (net.Conn, error) {
-	tl.lock()
-	for tl.nextConn == nil && !tl.closed {
-		tl.cond.Wait()
-	}
-	if tl.closed {
-		tl.mu.Unlock()
-		return nil, io.EOF
-	}
-	c := tl.nextConn
-	tl.nextConn = nil
-	tl.mu.Unlock()
-	tl.cond.Broadcast() // Signal might be sufficient; verify.
-
-	return c, nil
+	_ = "STUB: not implemented"
+	return *new(net.Conn), nil
 }
+
+// Signal might be sufficient; verify.
